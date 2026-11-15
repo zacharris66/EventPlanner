@@ -2,33 +2,30 @@ package com.example.eventplanner.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.eventplanner.data.Event
-import com.example.eventplanner.data.EventRepository
-import kotlinx.coroutines.launch
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
+import com.example.eventplanner.data.Event
+import com.example.eventplanner.data.EventRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.launch
 
-class EventListViewModel (
-    private val repository : EventRepository
+class EventListViewModel(
+    private val repository: EventRepository
 ) : ViewModel() {
 
-    var allEvents by mutableStateOf(
+    // Get events after the current time.
+    val allEvents: Flow<List<Event>> =
         repository.getUpcoming(System.currentTimeMillis())
-    )
-        private set
 
+    // Delete the event the user selected.
     fun deleteEvent(event: Event) {
         viewModelScope.launch {
             repository.deleteEvent(event)
         }
     }
-    fun refreshEvents() {
-        allEvents = repository.getUpcoming(System.currentTimeMillis())
-    }
 }
+
+// Create the ViewModel with its repository.
 fun eventListViewModelFactory(repository: EventRepository) =
     viewModelFactory {
         initializer {
